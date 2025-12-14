@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Equipment - ClimbGear</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+        <div class="container">
+            <a class="navbar-brand" href="index.html">
+                <i class="fas fa-mountain"></i> ClimbGear
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto" id="navbarLinks">
+                    <li class="nav-item">
+                        <a class="nav-link" href="index.html">Home</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link active" href="equipment.html">Equipment</a>
+                    </li>
+                    <li class="nav-item" id="loginNavItem" style="display: block;">
+                        <a class="nav-link" href="login.html">Login</a>
+                    </li>
+                    <li class="nav-item" id="registerNavItem" style="display: block;">
+                        <a class="nav-link" href="register.html">Register</a>
+                    </li>
+                    <li class="nav-item" id="dashboardNavItem" style="display: none;">
+                        <a class="nav-link" href="#" id="dashboardLink">Dashboard</a>
+                    </li>
+                    <li class="nav-item" id="logoutNavItem" style="display: none;">
+                        <a class="nav-link" href="#" id="logoutLink">Logout</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Page Header -->
+    <div class="container mt-4">
+        <h1 class="mb-4">Available Equipment</h1>
+        
+        <!-- Category Filter -->
+        <div class="row mb-4">
+            <div class="col-md-12">
+                <div class="card">
+                    <div class="card-body">
+                        <h5>Filter by Category</h5>
+                        <div class="d-flex flex-wrap">
+                            <button class="btn btn-outline-primary me-2 mb-2 filter-btn" data-category="">All</button>
+                            <button class="btn btn-outline-secondary me-2 mb-2 filter-btn" data-category="tent">Tent</button>
+                            <button class="btn btn-outline-secondary me-2 mb-2 filter-btn" data-category="sleeping_bag">Sleeping Bag</button>
+                            <button class="btn btn-outline-secondary me-2 mb-2 filter-btn" data-category="backpack">Backpack</button>
+                            <button class="btn btn-outline-secondary me-2 mb-2 filter-btn" data-category="hiking_shoes">Hiking Shoes</button>
+                            <button class="btn btn-outline-secondary me-2 mb-2 filter-btn" data-category="cooking_gear">Cooking Gear</button>
+                            <button class="btn btn-outline-secondary me-2 mb-2 filter-btn" data-category="safety_gear">Safety Gear</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Equipment List -->
+        <div class="row" id="equipmentContainer">
+            <!-- Equipment items will be loaded here by JavaScript -->
+        </div>
+        
+        <!-- No results message -->
+        <div class="row d-none" id="noResults">
+            <div class="col-12">
+                <div class="alert alert-info text-center">
+                    <h4>No equipment found</h4>
+                    <p>Try different filters or check back later</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-dark text-white py-4 mt-5">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-4">
+                    <h5>ClimbGear</h5>
+                    <p>Your trusted partner for mountain equipment rentals.</p>
+                </div>
+                <div class="col-md-4">
+                    <h5>Quick Links</h5>
+                    <ul class="list-unstyled">
+                        <li><a href="equipment.html" class="text-white">Browse Equipment</a></li>
+                        <li><a href="about.html" class="text-white">About Us</a></li>
+                        <li><a href="contact.html" class="text-white">Contact</a></li>
+                    </ul>
+                </div>
+                <div class="col-md-4">
+                    <h5>Contact Info</h5>
+                    <p><i class="fas fa-envelope"></i> info@climbgear.com</p>
+                    <p><i class="fas fa-phone"></i> +1 (555) 123-4567</p>
+                </div>
+            </div>
+            <hr>
+            <div class="text-center">
+                <p>&copy; 2025 ClimbGear. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="js/main.js"></script>
+    <script>
+        // Update navigation based on login status
+        function updateNavigation() {
+            const isLoggedIn = localStorage.getItem('isLoggedIn') === 'true';
+            const userRole = localStorage.getItem('userRole');
+
+            if (isLoggedIn) {
+                // Show logged-in items
+                document.getElementById('loginNavItem').style.display = 'none';
+                document.getElementById('registerNavItem').style.display = 'none';
+                document.getElementById('dashboardNavItem').style.display = 'block';
+                document.getElementById('logoutNavItem').style.display = 'block';
+
+                // Set dashboard link based on user role
+                const dashboardLink = document.getElementById('dashboardLink');
+                switch(userRole) {
+                    case 'Owner':
+                        dashboardLink.href = 'owner_dashboard.html';
+                        break;
+                    case 'Pelanggan':
+                    default:
+                        dashboardLink.href = 'customer_dashboard.html';
+                        break;
+                }
+
+                // Add logout functionality
+                document.getElementById('logoutLink').addEventListener('click', function(e) {
+                    e.preventDefault();
+                    clearUserSession();
+                    window.location.href = 'index.html';
+                });
+            } else {
+                // Show login/register items
+                document.getElementById('loginNavItem').style.display = 'block';
+                document.getElementById('registerNavItem').style.display = 'block';
+                document.getElementById('dashboardNavItem').style.display = 'none';
+                document.getElementById('logoutNavItem').style.display = 'none';
+            }
+        }
+
+        // Load equipment on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            // Update navigation
+            updateNavigation();
+
+            loadAllEquipment();
+
+            // Add event listeners to filter buttons
+            const filterButtons = document.querySelectorAll('.filter-btn');
+            filterButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    // Remove active class from all buttons
+                    filterButtons.forEach(btn => btn.classList.remove('active'));
+
+                    // Add active class to clicked button
+                    this.classList.add('active');
+
+                    // Filter equipment based on category
+                    const category = this.getAttribute('data-category');
+                    filterEquipmentByCategory(category);
+                });
+            });
+        });
+    </script>
+</body>
+</html>

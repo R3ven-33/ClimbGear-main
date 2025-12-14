@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Customer Dashboard - ClimbGear</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+        <div class="container">
+            <a class="navbar-brand" href="index.html">
+                <i class="fas fa-mountain"></i> ClimbGear
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto" id="navbarLinks">
+                    <li class="nav-item">
+                        <a class="nav-link" href="index.html">Home</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="equipment.html">Equipment</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link active" href="customer_dashboard.html">Dashboard</a>
+                    </li>
+                    <li class="nav-item" id="dashboardNavItem" style="display: none;">
+                        <a class="nav-link" href="#" id="dashboardLink">Dashboard</a>
+                    </li>
+                    <li class="nav-item" id="logoutNavItem" style="display: none;">
+                        <a class="nav-link" href="#" id="logoutLink">Logout</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mt-4">
+        <h1 class="mb-4">Customer Dashboard</h1>
+
+        <!-- User Info -->
+        <div class="row mb-4">
+            <div class="col-md-12">
+                <div class="card">
+                    <div class="card-body">
+                        <h5 class="card-title">Welcome, <span id="userName">Customer</span>!</h5>
+                        <p class="card-text">Manage your rentals and account information.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Active Rentals -->
+        <div class="row mb-4">
+            <div class="col-md-12">
+                <div class="card">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0">My Rentals</h5>
+                        <a href="equipment.html" class="btn btn-primary">Rent New Equipment</a>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-striped">
+                                <thead>
+                                    <tr>
+                                        <th>Equipment</th>
+                                        <th>Start Date</th>
+                                        <th>End Date</th>
+                                        <th>Total Amount</th>
+                                        <th>Status</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="rentalsTableBody">
+                                    <!-- Rentals will be loaded here by JavaScript -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-dark text-white py-4 mt-5">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-4">
+                    <h5>ClimbGear</h5>
+                    <p>Your trusted partner for mountain equipment rentals.</p>
+                </div>
+                <div class="col-md-4">
+                    <h5>Quick Links</h5>
+                    <ul class="list-unstyled">
+                        <li><a href="equipment.html" class="text-white">Browse Equipment</a></li>
+                        <li><a href="about.html" class="text-white">About Us</a></li>
+                        <li><a href="contact.html" class="text-white">Contact</a></li>
+                    </ul>
+                </div>
+                <div class="col-md-4">
+                    <h5>Contact Info</h5>
+                    <p><i class="fas fa-envelope"></i> info@climbgear.com</p>
+                    <p><i class="fas fa-phone"></i> +1 (555) 123-4567</p>
+                </div>
+            </div>
+            <hr>
+            <div class="text-center">
+                <p>&copy; 2025 ClimbGear. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="js/main.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Check if user is logged in
+            if (!isLoggedIn()) {
+                window.location.href = 'login.html';
+                return;
+            }
+
+            // Display user name
+            const username = localStorage.getItem('username');
+            if (username) {
+                document.getElementById('userName').textContent = username;
+            }
+
+            // Load user rentals
+            loadUserRentals();
+
+            // Logout button event
+            document.getElementById('logoutLink').addEventListener('click', function(e) {
+                e.preventDefault();
+                clearUserSession();
+                window.location.href = 'index.html';
+            });
+        });
+
+        // Update navigation based on login status
+        function updateNavigation() {
+            const isLoggedIn = localStorage.getItem('isLoggedIn') === 'true';
+            const userRole = localStorage.getItem('userRole');
+
+            if (isLoggedIn) {
+                // Show logged-in items
+                document.getElementById('dashboardNavItem').style.display = 'block';
+                document.getElementById('logoutNavItem').style.display = 'block';
+
+                // Set dashboard link based on user role
+                const dashboardLink = document.getElementById('dashboardLink');
+                switch(userRole) {
+                    case 'Owner':
+                        dashboardLink.href = 'owner_dashboard.html';
+                        break;
+                    case 'Pelanggan':
+                    default:
+                        dashboardLink.href = 'customer_dashboard.html';
+                        break;
+                }
+
+                // Add logout functionality
+                document.getElementById('logoutLink').addEventListener('click', function(e) {
+                    e.preventDefault();
+                    clearUserSession();
+                    window.location.href = 'index.html';
+                });
+            } else {
+                // For dashboard pages, redirect to login if not logged in
+                window.location.href = 'login.html';
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            // Check if user is logged in
+            if (!isLoggedIn()) {
+                window.location.href = 'login.html';
+                return;
+            }
+
+            // Update navigation
+            updateNavigation();
+
+            // Display user name
+            const username = localStorage.getItem('username');
+            if (username) {
+                document.getElementById('userName').textContent = username;
+            }
+
+            // Load user rentals
+            loadUserRentals();
+
+            // Logout button event
+            document.getElementById('logoutLink').addEventListener('click', function(e) {
+                e.preventDefault();
+                clearUserSession();
+                window.location.href = 'index.html';
+            });
+        });
+
+        function loadUserRentals() {
+            // Get all reservations from localStorage
+            const allReservations = JSON.parse(localStorage.getItem('reservations') || '[]');
+
+            // Filter for this customer's reservations
+            const username = localStorage.getItem('username');
+            const customerReservations = allReservations.filter(res => res.customer_name === username);
+
+            const tableBody = document.getElementById('rentalsTableBody');
+            if (!tableBody) return;
+
+            tableBody.innerHTML = '';
+
+            if (customerReservations.length === 0) {
+                tableBody.innerHTML = '<tr><td colspan="6" class="text-center">No rentals found</td></tr>';
+                return;
+            }
+
+            customerReservations.forEach(reservation => {
+                const row = document.createElement('tr');
+
+                let statusClass = '';
+                switch(reservation.status) {
+                    case 'active':
+                        statusClass = 'text-success';
+                        break;
+                    case 'upcoming':
+                        statusClass = 'text-primary';
+                        break;
+                    case 'completed':
+                        statusClass = 'text-secondary';
+                        break;
+                    case 'cancelled':
+                        statusClass = 'text-danger';
+                        break;
+                    case 'pending':
+                        statusClass = 'text-warning';
+                        break;
+                    default:
+                        statusClass = 'text-info';
+                }
+
+                row.innerHTML = `
+                    <td>${reservation.equipment_name}</td>
+                    <td>${formatDateDisplay(reservation.start_date)}</td>
+                    <td>${formatDateDisplay(reservation.end_date)}</td>
+                    <td>Rp ${formatCurrency(reservation.total_amount)}</td>
+                    <td><span class="badge ${statusClass}">${capitalizeFirst(reservation.status)}</span></td>
+                    <td>
+                        <button class="btn btn-sm btn-outline-primary me-1" onclick="viewInvoice('${reservation.reservation_id}')">Invoice</button>
+                        <button class="btn btn-sm btn-outline-info" onclick="viewDetails('${reservation.reservation_id}')">Details</button>
+                    </td>
+                `;
+
+                tableBody.appendChild(row);
+            });
+        }
+
+        function viewInvoice(reservationId) {
+            // Find the reservation
+            const allReservations = JSON.parse(localStorage.getItem('reservations') || '[]');
+            const reservation = allReservations.find(res => res.reservation_id === reservationId);
+
+            if (reservation) {
+                // Store reservation details for invoice generation
+                localStorage.setItem('invoiceReservation', JSON.stringify(reservation));
+                window.location.href = 'invoice.html';
+            }
+        }
+
+        function viewDetails(reservationId) {
+            alert('Reservation details viewing functionality would be implemented here.');
+        }
+
+        function formatDateDisplay(dateString) {
+            const options = { year: 'numeric', month: 'short', day: 'numeric' };
+            return new Date(dateString).toLocaleDateString('en-US', options);
+        }
+    </script>
+</body>
+</html>

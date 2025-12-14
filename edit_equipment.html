@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Equipment - ClimbGear</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .image-preview {
+            max-width: 200px;
+            max-height: 200px;
+            margin-top: 10px;
+            display: none;
+        }
+        .drop-zone {
+            border: 2px dashed #cccccc;
+            border-radius: 10px;
+            padding: 40px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background-color: #f8f9fa;
+        }
+        .drop-zone:hover, .drop-zone.dragover {
+            border-color: var(--primary-color);
+            background-color: #e9f0ff;
+        }
+        .drop-zone i {
+            font-size: 3rem;
+            color: #adb5bd;
+            margin-bottom: 15px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+        <div class="container">
+            <a class="navbar-brand" href="index.html">
+                <i class="fas fa-mountain"></i> ClimbGear
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto" id="navbarLinks">
+                    <li class="nav-item">
+                        <a class="nav-link" href="index.html">Home</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="equipment.html">Equipment</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="owner_dashboard.html">Dashboard</a>
+                    </li>
+                    <li class="nav-item" id="dashboardNavItem" style="display: none;">
+                        <a class="nav-link" href="#" id="dashboardLink">Dashboard</a>
+                    </li>
+                    <li class="nav-item" id="logoutNavItem" style="display: none;">
+                        <a class="nav-link" href="#" id="logoutLink">Logout</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mt-4">
+        <h1 class="mb-4">Edit Equipment</h1>
+        
+        <div class="row">
+            <div class="col-md-8">
+                <div class="card">
+                    <div class="card-body">
+                        <form id="equipmentForm">
+                            <div class="mb-3">
+                                <label for="equipmentName" class="form-label">Equipment Name *</label>
+                                <input type="text" class="form-control" id="equipmentName" name="name" required>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label for="equipmentDescription" class="form-label">Description *</label>
+                                <textarea class="form-control" id="equipmentDescription" name="description" rows="3" required></textarea>
+                            </div>
+                            
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <label for="category" class="form-label">Category *</label>
+                                    <select name="category" class="form-select" id="category" required>
+                                        <option value="">Select Category</option>
+                                        <option value="tent">Tent</option>
+                                        <option value="sleeping_bag">Sleeping Bag</option>
+                                        <option value="backpack">Backpack</option>
+                                        <option value="hiking_shoes">Hiking Shoes</option>
+                                        <option value="cooking_gear">Cooking Gear</option>
+                                        <option value="safety_gear">Safety Gear</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="status" class="form-label">Status</label>
+                                    <select name="status" class="form-select" id="status">
+                                        <option value="available">Available</option>
+                                        <option value="rented">Rented</option>
+                                        <option value="maintenance">Maintenance</option>
+                                        <option value="unavailable">Unavailable</option>
+                                    </select>
+                                </div>
+                            </div>
+                            
+                            <div class="row mt-3">
+                                <div class="col-md-6">
+                                    <label for="dailyRate" class="form-label">Daily Rate (Rp) *</label>
+                                    <input type="number" class="form-control" id="dailyRate" name="daily_rate" min="0" required>
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="deposit" class="form-label">Deposit (Rp)</label>
+                                    <input type="number" class="form-control" id="deposit" name="deposit" min="0">
+                                </div>
+                            </div>
+                            
+                            <div class="d-flex gap-2 mt-4">
+                                <button type="submit" class="btn btn-primary">Update Equipment</button>
+                                <a href="owner_dashboard.html" class="btn btn-secondary">Cancel</a>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-4">
+                <div class="card">
+                    <div class="card-header">
+                        <h5>Equipment Photo</h5>
+                    </div>
+                    <div class="card-body">
+                        <div id="dropZone" class="drop-zone">
+                            <i class="fas fa-cloud-upload-alt"></i>
+                            <p>Drag & drop your image here or click to browse</p>
+                            <small class="text-muted">Supports: JPG, JPEG, PNG, GIF, WEBP, BMP (Max 5MB)</small>
+                        </div>
+                        
+                        <input type="file" id="imageUpload" class="d-none" accept=".jpg,.jpeg,.png,.gif,.webp,.bmp">
+                        
+                        <img id="imagePreview" class="image-preview img-fluid rounded mt-3" alt="Equipment preview">
+                        
+                        <div id="uploadProgress" class="progress d-none mt-3">
+                            <div class="progress-bar" role="progressbar" style="width: 0%"></div>
+                        </div>
+                        
+                        <button id="removeImage" class="btn btn-outline-danger btn-sm mt-2 d-none">Remove Image</button>
+                        
+                        <div class="mt-3">
+                            <p class="mb-1"><strong>Current Image:</strong></p>
+                            <img id="currentImagePreview" class="img-fluid rounded" alt="Current equipment image">
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card mt-4">
+                    <div class="card-header">
+                        <h5>Photo Guidelines</h5>
+                    </div>
+                    <div class="card-body">
+                        <ul class="small">
+                            <li>Clear, well-lit photos</li>
+                            <li>Equipment should be the main focus</li>
+                            <li>No watermarks or text overlays</li>
+                            <li>High resolution for better visibility</li>
+                            <li>Multiple angles if possible</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-dark text-white py-4 mt-5">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-4">
+                    <h5>ClimbGear</h5>
+                    <p>Your trusted partner for mountain equipment rentals.</p>
+                </div>
+                <div class="col-md-4">
+                    <h5>Quick Links</h5>
+                    <ul class="list-unstyled">
+                        <li><a href="equipment.html" class="text-white">Browse Equipment</a></li>
+                        <li><a href="about.html" class="text-white">About Us</a></li>
+                        <li><a href="contact.html" class="text-white">Contact</a></li>
+                    </ul>
+                </div>
+                <div class="col-md-4">
+                    <h5>Contact Info</h5>
+                    <p><i class="fas fa-envelope"></i> info@climbgear.com</p>
+                    <p><i class="fas fa-phone"></i> +1 (555) 123-4567</p>
+                </div>
+            </div>
+            <hr>
+            <div class="text-center">
+                <p>&copy; 2025 ClimbGear. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="js/indexeddb.js"></script>
+    <script src="js/main.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Check if user is logged in and has owner role
+            if (!isLoggedIn()) {
+                window.location.href = 'login.html';
+                return;
+            }
+            
+            // Get equipment ID from URL
+            const urlParams = new URLSearchParams(window.location.search);
+            const equipmentId = parseInt(urlParams.get('equipment_id'));
+            
+            if (!equipmentId) {
+                window.location.href = 'owner_dashboard.html';
+                return;
+            }
+            
+            // Load equipment details
+            loadEquipmentDetails(equipmentId);
+            
+            // Set up image upload functionality
+            setupImageUpload();
+            
+            // Set up form submission
+            document.getElementById('equipmentForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                updateEquipment(equipmentId);
+            });
+            
+            // Logout button event
+            document.getElementById('logoutLink').addEventListener('click', function(e) {
+                e.preventDefault();
+                clearUserSession();
+                window.location.href = 'index.html';
+            });
+
+            // Update navigation
+            updateNavigation();
+        });
+
+        // Update navigation based on login status
+        function updateNavigation() {
+            const isLoggedIn = localStorage.getItem('isLoggedIn') === 'true';
+            const userRole = localStorage.getItem('userRole');
+
+            if (isLoggedIn) {
+                // Show logged-in items
+                document.getElementById('dashboardNavItem').style.display = 'block';
+                document.getElementById('logoutNavItem').style.display = 'block';
+
+                // Set dashboard link based on user role
+                const dashboardLink = document.getElementById('dashboardLink');
+                switch(userRole) {
+                    case 'Owner':
+                        dashboardLink.href = 'owner_dashboard.html';
+                        break;
+                    case 'Pelanggan':
+                    default:
+                        dashboardLink.href = 'customer_dashboard.html';
+                        break;
+                }
+
+                // Add logout functionality
+                document.getElementById('logoutLink').addEventListener('click', function(e) {
+                    e.preventDefault();
+                    clearUserSession();
+                    window.location.href = 'index.html';
+                });
+            } else {
+                // For pages that require login, redirect to login if not logged in
+                window.location.href = 'login.html';
+            }
+        }
+        
+        function loadEquipmentDetails(equipmentId) {
+            updateEquipmentData();
+            const equipment = window.equipmentData.find(item => item.id === equipmentId);
+            
+            if (!equipment) {
+                alert('Equipment not found!');
+                window.location.href = 'owner_dashboard.html';
+                return;
+            }
+            
+            // Populate form fields
+            document.getElementById('equipmentName').value = equipment.name;
+            document.getElementById('equipmentDescription').value = equipment.description;
+            document.getElementById('category').value = equipment.category;
+            document.getElementById('status').value = equipment.status;
+            document.getElementById('dailyRate').value = equipment.daily_rate;
+            document.getElementById('deposit').value = equipment.deposit || '';
+            
+            // Set current image preview
+            const currentImagePreview = document.getElementById('currentImagePreview');
+            if (equipment.image) {
+                currentImagePreview.src = equipment.image;
+                currentImagePreview.style.display = 'block';
+            } else {
+                currentImagePreview.style.display = 'none';
+            }
+        }
+        
+        // Global variables for image handling
+        let currentImageDataUrl = null;
+        let isEventListenersAdded = false; // Flag to prevent duplicate event listeners
+
+        function setupImageUpload() {
+            const dropZone = document.getElementById('dropZone');
+            const imageUpload = document.getElementById('imageUpload');
+            const imagePreview = document.getElementById('imagePreview');
+            const removeImageBtn = document.getElementById('removeImage');
+
+            if (isEventListenersAdded) {
+                return; // Prevent duplicate event listeners
+            }
+
+            // Click on drop zone to trigger file input
+            dropZone.addEventListener('click', function() {
+                imageUpload.click();
+            });
+
+            // Handle file selection
+            imageUpload.addEventListener('change', function(e) {
+                if (e.target.files && e.target.files[0]) {
+                    handleImageUpload(e.target.files[0]);
+                }
+            });
+
+            // Drag and drop functionality
+            ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+                dropZone.addEventListener(eventName, preventDefaults, false);
+            });
+
+            function preventDefaults(e) {
+                e.preventDefault();
+                e.stopPropagation();
+            }
+
+            ['dragenter', 'dragover'].forEach(eventName => {
+                dropZone.addEventListener(eventName, highlight, false);
+            });
+
+            ['dragleave', 'drop'].forEach(eventName => {
+                dropZone.addEventListener(eventName, unhighlight, false);
+            });
+
+            function highlight() {
+                dropZone.classList.add('dragover');
+            }
+
+            function unhighlight() {
+                dropZone.classList.remove('dragover');
+            }
+
+            // Handle dropped file
+            dropZone.addEventListener('drop', function(e) {
+                const dt = e.dataTransfer;
+                const file = dt.files[0];
+
+                if (file && isValidImageType(file.type)) {
+                    handleImageUpload(file);
+                }
+            });
+
+            // Handle image preview and upload
+            async function handleImageUpload(file) {
+                // Check file size (max 5MB)
+                if (file.size > 5 * 1024 * 1024) {
+                    alert('File size exceeds 5MB limit');
+                    // Reset input to allow selecting the same file again
+                    imageUpload.value = '';
+                    return;
+                }
+
+                // Create a data URL for the image and store it
+                const reader = new FileReader();
+
+                reader.onload = async function(event) {
+                    currentImageDataUrl = event.target.result; // Store the base64 data URL
+
+                    // Store in IndexedDB for persistence
+                    try {
+                        const tempId = `temp_${Date.now()}`;
+                        await window.imageStorage.storeImage(tempId, currentImageDataUrl, file.name, file.type);
+                        window.currentImageId = tempId;
+                        window.currentImageData = currentImageDataUrl;
+                    } catch (error) {
+                        console.error('Failed to store image in IndexedDB:', error);
+                        alert('Failed to store image. Please try again.');
+                        return;
+                    }
+
+                    imagePreview.src = event.target.result;
+                    imagePreview.style.display = 'block';
+                    removeImageBtn.classList.remove('d-none');
+                }
+
+                reader.readAsDataURL(file);
+            }
+
+            // Function to validate image file type
+            function isValidImageType(fileType) {
+                // Support various image formats: jpg, jpeg, png, gif, webp, bmp, svg
+                const validImageTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/gif', 'image/webp', 'image/bmp'];
+                return validImageTypes.some(type => fileType.toLowerCase().includes(type.split('/')[1]));
+            }
+
+            // Remove image
+            removeImageBtn.addEventListener('click', async function() {
+                imagePreview.src = '';
+                imagePreview.style.display = 'none';
+                removeImageBtn.classList.add('d-none');
+                imageUpload.value = '';
+                currentImageDataUrl = null;
+
+                // Remove from IndexedDB if exists
+                if (window.currentImageId) {
+                    try {
+                        await window.imageStorage.deleteImage(window.currentImageId.split('_')[1]); // Extract equipment ID
+                        window.currentImageId = null;
+                        window.currentImageData = null;
+                    } catch (error) {
+                        console.error('Failed to delete image:', error);
+                    }
+                }
+            });
+
+            isEventListenersAdded = true;
+        }
+
+        function updateEquipment(equipmentId) {
+            // Get form data
+            const name = document.getElementById('equipmentName').value;
+            const description = document.getElementById('equipmentDescription').value;
+            const category = document.getElementById('category').value;
+            const status = document.getElementById('status').value;
+            const dailyRate = document.getElementById('dailyRate').value;
+            const deposit = document.getElementById('deposit').value;
+
+            if (!name || !description || !category || !dailyRate) {
+                alert('Please fill in all required fields');
+                return;
+            }
+
+            // Get uploaded image (using currentImageDataUrl in this demo)
+            let imageUrl = null; // Keep current image if no new one uploaded
+
+            if (currentImageDataUrl) {
+                imageUrl = currentImageDataUrl; // Use the base64 data URL
+            }
+
+            // Update equipment in the data
+            updateEquipmentData();
+            const equipment = window.equipmentData;
+            const equipmentIndex = equipment.findIndex(item => item.id === equipmentId);
+
+            if (equipmentIndex !== -1) {
+                // Update equipment details
+                equipment[equipmentIndex].name = name;
+                equipment[equipmentIndex].description = description;
+                equipment[equipmentIndex].category = category;
+                equipment[equipmentIndex].status = status;
+                equipment[equipmentIndex].daily_rate = parseFloat(dailyRate);
+                equipment[equipmentIndex].deposit = parseFloat(deposit) || 0;
+
+                // Only update image if a new one was uploaded
+                if (imageUrl) {
+                    equipment[equipmentIndex].image = imageUrl;
+                }
+
+                // Save updated equipment data
+                localStorage.setItem('equipmentData', JSON.stringify(equipment));
+
+                // Show success message and redirect
+                alert('Equipment updated successfully!');
+
+                // Reset the current image data URL after successful update
+                currentImageDataUrl = null;
+
+                // Also reset the drop zone to its original state
+                const dropZone = document.getElementById('dropZone');
+                if (dropZone) {
+                    dropZone.classList.remove('dragover');
+                }
+
+                window.location.href = 'owner_dashboard.html';
+            } else {
+                alert('Equipment not found!');
+            }
+        }
+    </script>
+</body>
+</html>

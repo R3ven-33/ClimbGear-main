@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Payment Confirmation - ClimbGear</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .status-icon {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px;
+            font-size: 2rem;
+        }
+        .pending-status {
+            background-color: #fff3cd;
+            color: #856404;
+        }
+        .reservation-details {
+            background-color: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+        <div class="container">
+            <a class="navbar-brand" href="index.html">
+                <i class="fas fa-mountain"></i> ClimbGear
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="index.html">Home</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="equipment.html">Equipment</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="customer_dashboard.html">Dashboard</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" id="logoutBtn">Logout</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mt-4">
+        <div class="row justify-content-center">
+            <div class="col-md-8">
+                <div class="text-center mb-4">
+                    <div class="status-icon pending-status">
+                        <i class="fas fa-clock"></i>
+                    </div>
+                    <h2>Payment Pending Approval</h2>
+                    <p class="text-muted">Your reservation has been submitted and is awaiting owner confirmation</p>
+                </div>
+                
+                <div class="reservation-details">
+                    <h4 class="text-center mb-4">Reservation Details</h4>
+                    
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Reservation ID</label>
+                            <input type="text" class="form-control" id="reservationId" readonly>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Status</label>
+                            <input type="text" class="form-control" id="status" readonly value="Pending Confirmation">
+                        </div>
+                    </div>
+                    
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Equipment</label>
+                            <input type="text" class="form-control" id="equipmentName" readonly>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Customer</label>
+                            <input type="text" class="form-control" id="customerName" readonly>
+                        </div>
+                    </div>
+                    
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Start Date</label>
+                            <input type="text" class="form-control" id="startDate" readonly>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">End Date</label>
+                            <input type="text" class="form-control" id="endDate" readonly>
+                        </div>
+                    </div>
+                    
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Days</label>
+                            <input type="text" class="form-control" id="days" readonly>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Payment Method</label>
+                            <input type="text" class="form-control" id="paymentMethod" readonly>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <label class="form-label">Rental Cost</label>
+                            <input type="text" class="form-control" id="rentalCost" readonly>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Total Amount</label>
+                            <input type="text" class="form-control" id="totalAmount" readonly>
+                        </div>
+                    </div>
+                    
+                    <div class="mt-4">
+                        <h5>Next Steps</h5>
+                        <ol>
+                            <li>The owner will review your reservation request</li>
+                            <li>Once approved, you will receive a confirmation notification</li>
+                            <li>For bank transfer, complete payment within 24 hours after approval</li>
+                            <li>For COD, payment will be collected when you receive the equipment</li>
+                            <li>For QRIS, scan the code provided in the confirmation</li>
+                        </ol>
+                    </div>
+                    
+                    <div class="text-center mt-4">
+                        <button class="btn btn-primary" id="viewInvoiceBtn">View Invoice</button>
+                        <a href="customer_dashboard.html" class="btn btn-outline-primary">Go to Dashboard</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-dark text-white py-4 mt-5">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-4">
+                    <h5>ClimbGear</h5>
+                    <p>Your trusted partner for mountain equipment rentals.</p>
+                </div>
+                <div class="col-md-4">
+                    <h5>Quick Links</h5>
+                    <ul class="list-unstyled">
+                        <li><a href="equipment.html" class="text-white">Browse Equipment</a></li>
+                        <li><a href="about.html" class="text-white">About Us</a></li>
+                        <li><a href="contact.html" class="text-white">Contact</a></li>
+                    </ul>
+                </div>
+                <div class="col-md-4">
+                    <h5>Contact Info</h5>
+                    <p><i class="fas fa-envelope"></i> info@climbgear.com</p>
+                    <p><i class="fas fa-phone"></i> +1 (555) 123-4567</p>
+                </div>
+            </div>
+            <hr>
+            <div class="text-center">
+                <p>&copy; 2025 ClimbGear. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="js/main.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Check if user is logged in
+            if (!isLoggedIn()) {
+                window.location.href = 'login.html';
+                return;
+            }
+            
+            // Check if rental details exist
+            const rentalDetails = JSON.parse(localStorage.getItem('currentRental'));
+            if (!rentalDetails) {
+                window.location.href = 'equipment.html';
+                return;
+            }
+            
+            // Display reservation details
+            displayReservationDetails(rentalDetails);
+            
+            // View invoice button
+            document.getElementById('viewInvoiceBtn').addEventListener('click', function() {
+                // Store reservation details for invoice generation
+                localStorage.setItem('invoiceReservation', JSON.stringify(rentalDetails));
+                window.location.href = 'invoice.html';
+            });
+            
+            // Logout button event
+            document.getElementById('logoutBtn').addEventListener('click', function(e) {
+                e.preventDefault();
+                clearUserSession();
+                window.location.href = 'index.html';
+            });
+        });
+        
+        function displayReservationDetails(rentalDetails) {
+            document.getElementById('reservationId').value = rentalDetails.reservation_id;
+            document.getElementById('equipmentName').value = rentalDetails.equipment_name;
+            document.getElementById('customerName').value = rentalDetails.customer_name;
+            document.getElementById('startDate').value = formatDateDisplay(rentalDetails.start_date);
+            document.getElementById('endDate').value = formatDateDisplay(rentalDetails.end_date);
+            document.getElementById('days').value = rentalDetails.total_days + ' days';
+            document.getElementById('paymentMethod').value = formatPaymentMethod(rentalDetails.payment_method);
+            document.getElementById('rentalCost').value = 'Rp ' + formatCurrency(rentalDetails.rental_cost);
+            document.getElementById('totalAmount').value = 'Rp ' + formatCurrency(rentalDetails.total_amount);
+        }
+        
+        function formatDateDisplay(dateString) {
+            const options = { year: 'numeric', month: 'long', day: 'numeric' };
+            return new Date(dateString).toLocaleDateString('en-US', options);
+        }
+        
+        function formatPaymentMethod(method) {
+            const methodNames = {
+                'transfer': 'Bank Transfer',
+                'cod': 'Cash on Delivery',
+                'qris': 'QRIS'
+            };
+            return methodNames[method] || method;
+        }
+    </script>
+</body>
+</html>

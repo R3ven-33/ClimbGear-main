@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rent Equipment - ClimbGear</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+        <div class="container">
+            <a class="navbar-brand" href="index.html">
+                <i class="fas fa-mountain"></i> ClimbGear
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="index.html">Home</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="equipment.html">Equipment</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="customer_dashboard.html">Dashboard</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" id="logoutBtn">Logout</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mt-4">
+        <h1 class="mb-4">Rent Equipment</h1>
+        
+        <div class="row" id="rentalContent">
+            <!-- Equipment details will be loaded here -->
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-dark text-white py-4 mt-5">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-4">
+                    <h5>ClimbGear</h5>
+                    <p>Your trusted partner for mountain equipment rentals.</p>
+                </div>
+                <div class="col-md-4">
+                    <h5>Quick Links</h5>
+                    <ul class="list-unstyled">
+                        <li><a href="equipment.html" class="text-white">Browse Equipment</a></li>
+                        <li><a href="about.html" class="text-white">About Us</a></li>
+                        <li><a href="contact.html" class="text-white">Contact</a></li>
+                    </ul>
+                </div>
+                <div class="col-md-4">
+                    <h5>Contact Info</h5>
+                    <p><i class="fas fa-envelope"></i> info@climbgear.com</p>
+                    <p><i class="fas fa-phone"></i> +1 (555) 123-4567</p>
+                </div>
+            </div>
+            <hr>
+            <div class="text-center">
+                <p>&copy; 2025 ClimbGear. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="js/main.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Check if user is logged in
+            if (!isLoggedIn()) {
+                window.location.href = 'login.html';
+                return;
+            }
+            
+            // Get equipment ID from URL
+            const urlParams = new URLSearchParams(window.location.search);
+            const equipmentId = parseInt(urlParams.get('equipment_id'));
+            
+            if (!equipmentId) {
+                window.location.href = 'equipment.html';
+                return;
+            }
+            
+            // Load equipment details
+            loadEquipmentDetails(equipmentId);
+            
+            // Logout button event
+            document.getElementById('logoutBtn').addEventListener('click', function(e) {
+                e.preventDefault();
+                clearUserSession();
+                window.location.href = 'index.html';
+            });
+        });
+        
+        function loadEquipmentDetails(equipmentId) {
+            updateEquipmentData();
+            const equipment = window.equipmentData.find(item => item.id === equipmentId);
+            
+            if (!equipment) {
+                document.getElementById('rentalContent').innerHTML = `
+                    <div class="col-12">
+                        <div class="alert alert-danger text-center">
+                            <h4>Equipment not found</h4>
+                            <p>Please go back to equipment list and select an item</p>
+                            <a href="equipment.html" class="btn btn-primary">Back to Equipment</a>
+                        </div>
+                    </div>
+                `;
+                return;
+            }
+            
+            const rentalContent = document.getElementById('rentalContent');
+            rentalContent.innerHTML = `
+                <div class="col-md-6">
+                    <div class="card">
+                        <img src="${equipment.image || 'images/default-equipment.jpg'}" 
+                             class="card-img-top" alt="${equipment.name}">
+                        <div class="card-body">
+                            <h5 class="card-title">${equipment.name}</h5>
+                            <p class="card-text">${equipment.description}</p>
+                            <div class="row">
+                                <div class="col-6">
+                                    <p><strong>Daily Rate:</strong> Rp ${formatCurrency(equipment.daily_rate)}</p>
+                                </div>
+                                <div class="col-6">
+                                    <p><strong>Category:</strong> ${formatCategoryName(equipment.category)}</p>
+                                </div>
+                            </div>
+                            ${equipment.deposit > 0 ? `<p><strong>Deposit:</strong> Rp ${formatCurrency(equipment.deposit)}</p>` : ''}
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-md-6">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5>Booking Information</h5>
+                        </div>
+                        <div class="card-body">
+                            <form id="rentalForm">
+                                <div class="mb-3">
+                                    <label class="form-label">Start Date</label>
+                                    <input type="date" name="start_date" class="form-control" id="startDate" required min="${new Date().toISOString().split('T')[0]}">
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <label class="form-label">End Date</label>
+                                    <input type="date" name="end_date" class="form-control" id="endDate" required min="${new Date(Date.now() + 86400000).toISOString().split('T')[0]}">
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <div class="alert alert-info">
+                                        <p class="mb-1"><strong>Note:</strong> Equipment must be returned by the selected end date.</p>
+                                        <p class="mb-1">Late returns may incur additional charges.</p>
+                                    </div>
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <label class="form-label">Total Days</label>
+                                    <input type="text" class="form-control" id="totalDays" readonly value="0">
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <label class="form-label">Rental Cost</label>
+                                    <input type="text" class="form-control" id="rentalCost" readonly value="Rp 0">
+                                </div>
+                                
+                                ${equipment.deposit > 0 ? `
+                                <div class="mb-3">
+                                    <label class="form-label">Security Deposit</label>
+                                    <input type="text" class="form-control" id="securityDeposit" readonly value="Rp ${formatCurrency(equipment.deposit)}">
+                                </div>
+                                ` : ''}
+                                
+                                <div class="mb-3">
+                                    <label class="form-label">Total Amount</label>
+                                    <input type="text" class="form-control" id="totalAmount" readonly value="Rp 0">
+                                </div>
+                                
+                                <button type="submit" class="btn btn-primary w-100">Proceed to Payment</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            // Set up date calculations
+            setupDateCalculations(equipment);
+            
+            // Form submission
+            document.getElementById('rentalForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                const startDate = document.getElementById('startDate').value;
+                const endDate = document.getElementById('endDate').value;
+                
+                if (!startDate || !endDate) {
+                    alert('Please select both start and end dates');
+                    return;
+                }
+                
+                // Store rental details in localStorage
+                const rentalDetails = {
+                    equipment_id: equipment.id,
+                    equipment_name: equipment.name,
+                    equipment_image: equipment.image,
+                    start_date: startDate,
+                    end_date: endDate,
+                    daily_rate: equipment.daily_rate,
+                    deposit: equipment.deposit || 0,
+                    total_days: parseInt(document.getElementById('totalDays').value),
+                    rental_cost: parseFloat(document.getElementById('rentalCost').value.replace(/[^0-9.-]+/g,"")),
+                    total_amount: parseFloat(document.getElementById('totalAmount').value.replace(/[^0-9.-]+/g,""))
+                };
+                
+                localStorage.setItem('currentRental', JSON.stringify(rentalDetails));
+                
+                // Redirect to payment page
+                window.location.href = 'payment.html';
+            });
+        }
+        
+        function setupDateCalculations(equipment) {
+            const startDateInput = document.getElementById('startDate');
+            const endDateInput = document.getElementById('endDate');
+            const totalDaysInput = document.getElementById('totalDays');
+            const rentalCostInput = document.getElementById('rentalCost');
+            const totalAmountInput = document.getElementById('totalAmount');
+            
+            // Set default dates
+            const today = new Date();
+            const tomorrow = new Date();
+            tomorrow.setDate(today.getDate() + 1);
+            
+            startDateInput.valueAsDate = today;
+            endDateInput.valueAsDate = tomorrow;
+            
+            startDateInput.min = today.toISOString().split('T')[0];
+            endDateInput.min = tomorrow.toISOString().split('T')[0];
+            
+            function calculateTotal() {
+                const startDate = startDateInput.value;
+                const endDate = endDateInput.value;
+                
+                if (startDate && endDate) {
+                    const start = new Date(startDate);
+                    const end = new Date(endDate);
+                    
+                    // Calculate days
+                    const timeDiff = end.getTime() - start.getTime();
+                    const daysDiff = Math.ceil(timeDiff / (1000 * 3600 * 24));
+                    
+                    if (daysDiff < 1) {
+                        alert('End date must be after start date');
+                        endDateInput.valueAsDate = new Date(start.getTime() + 86400000);
+                        return;
+                    }
+                    
+                    // Calculate costs
+                    const rentalCost = daysDiff * equipment.daily_rate;
+                    const totalAmount = rentalCost + (equipment.deposit || 0);
+                    
+                    totalDaysInput.value = daysDiff;
+                    rentalCostInput.value = `Rp ${formatCurrency(rentalCost)}`;
+                    totalAmountInput.value = `Rp ${formatCurrency(totalAmount)}`;
+                }
+            }
+            
+            startDateInput.addEventListener('change', calculateTotal);
+            endDateInput.addEventListener('change', calculateTotal);
+            
+            // Initial calculation
+            calculateTotal();
+        }
+    </script>
+</body>
+</html>

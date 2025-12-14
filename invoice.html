@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Invoice - ClimbGear</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .invoice-header {
+            border-bottom: 2px solid #dee2e6;
+            padding-bottom: 20px;
+            margin-bottom: 30px;
+        }
+        .invoice-title {
+            color: var(--primary-color);
+        }
+        .invoice-details {
+            background-color: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+        .signature-section {
+            margin-top: 50px;
+            border-top: 1px solid #dee2e6;
+            padding-top: 20px;
+        }
+        .print-btn {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1000;
+        }
+    </style>
+</head>
+<body>
+    <button class="btn btn-success print-btn" id="downloadPdfBtn">
+        <i class="fas fa-download"></i> Download PDF
+    </button>
+
+    <div class="container mt-4" id="invoiceContent">
+        <div class="row justify-content-center">
+            <div class="col-md-10">
+                <div class="invoice-header text-center">
+                    <h1 class="invoice-title">ClimbGear Rental</h1>
+                    <p class="text-muted">Mountain Equipment Rental Service</p>
+                    <p><i class="fas fa-map-marker-alt"></i> Jakarta, Indonesia</p>
+                    <p><i class="fas fa-phone"></i> +1 (555) 123-4567</p>
+                    <p><i class="fas fa-envelope"></i> info@climbgear.com</p>
+                </div>
+                
+                <div class="row mb-4">
+                    <div class="col-md-6">
+                        <div class="invoice-details">
+                            <h5>Bill To:</h5>
+                            <p id="customerName">-</p>
+                            <p id="customerEmail">-</p>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="invoice-details">
+                            <h5>Invoice Details:</h5>
+                            <p><strong>Invoice #:</strong> <span id="invoiceNumber">-</span></p>
+                            <p><strong>Date:</strong> <span id="invoiceDate">-</span></p>
+                            <p><strong>Reservation ID:</strong> <span id="reservationId">-</span></p>
+                            <p><strong>Status:</strong> <span class="badge bg-warning" id="status">Pending</span></p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="table-responsive">
+                    <table class="table table-bordered">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Equipment</th>
+                                <th>Category</th>
+                                <th class="text-center">Days</th>
+                                <th class="text-end">Daily Rate</th>
+                                <th class="text-end">Total</th>
+                            </tr>
+                        </thead>
+                        <tbody id="invoiceItems">
+                            <!-- Invoice items will be populated here -->
+                        </tbody>
+                        <tfoot>
+                            <tr>
+                                <td colspan="4" class="text-end fw-bold">Rental Cost:</td>
+                                <td class="text-end fw-bold" id="rentalCost">Rp 0</td>
+                            </tr>
+                            <tr>
+                                <td colspan="4" class="text-end">Security Deposit:</td>
+                                <td class="text-end" id="securityDeposit">Rp 0</td>
+                            </tr>
+                            <tr>
+                                <td colspan="4" class="text-end fw-bold">Total Amount:</td>
+                                <td class="text-end fw-bold" id="totalAmount">Rp 0</td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+                
+                <div class="row mt-5">
+                    <div class="col-md-6">
+                        <div class="signature-section">
+                            <p>Customer Signature</p>
+                            <div class="border" style="height: 60px;"></div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="signature-section">
+                            <p>Authorized Signature</p>
+                            <div class="border" style="height: 60px;"></div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="text-center mt-5">
+                    <p class="text-muted">Thank you for choosing ClimbGear for your mountain equipment rental needs!</p>
+                    <p class="mb-0">Please bring this invoice when picking up your equipment.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-dark text-white py-4 mt-5">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-4">
+                    <h5>ClimbGear</h5>
+                    <p>Your trusted partner for mountain equipment rentals.</p>
+                </div>
+                <div class="col-md-4">
+                    <h5>Quick Links</h5>
+                    <ul class="list-unstyled">
+                        <li><a href="equipment.html" class="text-white">Browse Equipment</a></li>
+                        <li><a href="about.html" class="text-white">About Us</a></li>
+                        <li><a href="contact.html" class="text-white">Contact</a></li>
+                    </ul>
+                </div>
+                <div class="col-md-4">
+                    <h5>Contact Info</h5>
+                    <p><i class="fas fa-envelope"></i> info@climbgear.com</p>
+                    <p><i class="fas fa-phone"></i> +1 (555) 123-4567</p>
+                </div>
+            </div>
+            <hr>
+            <div class="text-center">
+                <p>&copy; 2025 ClimbGear. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Include jsPDF library -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script>
+        // Get the jsPDF module
+        const { jsPDF } = window.jspdf;
+    </script>
+    
+    <script src="js/main.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Check if user is logged in
+            if (!isLoggedIn()) {
+                window.location.href = 'login.html';
+                return;
+            }
+
+            // Check if invoice reservation details exist
+            const invoiceDetails = JSON.parse(localStorage.getItem('invoiceReservation'));
+            if (!invoiceDetails) {
+                window.location.href = 'customer_dashboard.html';
+                return;
+            }
+
+            // Display invoice details
+            displayInvoiceDetails(invoiceDetails);
+
+            // Download PDF button
+            document.getElementById('downloadPdfBtn').addEventListener('click', function() {
+                generatePdf();
+            });
+        });
+
+        function displayInvoiceDetails(invoiceDetails) {
+            // Populate customer info
+            document.getElementById('customerName').textContent = invoiceDetails.customer_name || 'Customer';
+            document.getElementById('customerEmail').textContent = localStorage.getItem('userEmail') || 'N/A';
+
+            // Populate invoice details
+            document.getElementById('invoiceNumber').textContent = 'INV-' + Date.now();
+            document.getElementById('invoiceDate').textContent = new Date().toLocaleDateString('en-US', {
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric'
+            });
+            document.getElementById('reservationId').textContent = invoiceDetails.reservation_id;
+
+            // Update status badge based on reservation status
+            if (invoiceDetails.status === 'confirmed') {
+                document.getElementById('status').className = 'badge bg-success';
+            } else if (invoiceDetails.status === 'cancelled') {
+                document.getElementById('status').className = 'badge bg-danger';
+            }
+            document.getElementById('status').textContent = capitalizeFirst(invoiceDetails.status || 'Pending');
+
+            // Populate invoice items
+            const invoiceItems = document.getElementById('invoiceItems');
+            invoiceItems.innerHTML = `
+                <tr>
+                    <td>${invoiceDetails.equipment_name}</td>
+                    <td>${formatCategoryName(invoiceDetails.equipment_category || 'N/A')}</td>
+                    <td class="text-center">${invoiceDetails.total_days}</td>
+                    <td class="text-end">Rp ${formatCurrency(invoiceDetails.daily_rate)}</td>
+                    <td class="text-end">Rp ${formatCurrency(invoiceDetails.rental_cost)}</td>
+                </tr>
+            `;
+
+            // Populate amounts
+            document.getElementById('rentalCost').textContent = 'Rp ' + formatCurrency(invoiceDetails.rental_cost);
+            document.getElementById('securityDeposit').textContent = 'Rp ' + formatCurrency(invoiceDetails.deposit);
+            document.getElementById('totalAmount').textContent = 'Rp ' + formatCurrency(invoiceDetails.total_amount);
+        }
+
+        function generatePdf() {
+            const invoiceContent = document.getElementById('invoiceContent');
+
+            // Use html2canvas to capture the invoice content
+            html2canvas(invoiceContent, {
+                scale: 2, // Higher scale for better quality
+                useCORS: true,
+                logging: false
+            }).then(canvas => {
+                const imgData = canvas.toDataURL('image/png');
+                const pdf = new jsPDF('p', 'mm', 'a4');
+                const imgWidth = 210; // A4 width in mm
+                const pageHeight = 297; // A4 height in mm
+                const imgHeight = canvas.height * imgWidth / canvas.width;
+                let heightLeft = imgHeight;
+                let position = 0;
+
+                pdf.addImage(imgData, 'PNG', 0, position, imgWidth, imgHeight);
+                heightLeft -= pageHeight;
+
+                // Add additional pages if content is taller than one page
+                while (heightLeft >= 0) {
+                    position = heightLeft - imgHeight;
+                    pdf.addPage();
+                    pdf.addImage(imgData, 'PNG', 0, position, imgWidth, imgHeight);
+                    heightLeft -= pageHeight;
+                }
+
+                // Save the PDF
+                const invoiceDetails = JSON.parse(localStorage.getItem('invoiceReservation'));
+                const invoiceNumber = 'INV-' + Date.now();
+                pdf.save(`ClimbGear-Invoice-${invoiceNumber}.pdf`);
+            }).catch(error => {
+                console.error('Error generating PDF:', error);
+                alert('Error generating PDF. Please try again.');
+            });
+        }
+    </script>
+</body>
+</html>

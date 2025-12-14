@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Owner Dashboard - ClimbGear</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+        <div class="container">
+            <a class="navbar-brand" href="index.html">
+                <i class="fas fa-mountain"></i> ClimbGear
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto" id="navbarLinks">
+                    <li class="nav-item">
+                        <a class="nav-link" href="index.html">Home</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="equipment.html">Equipment</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link active" href="owner_dashboard.html">My Dashboard</a>
+                    </li>
+                    <li class="nav-item" id="dashboardNavItem" style="display: none;">
+                        <a class="nav-link" href="#" id="dashboardLink">Dashboard</a>
+                    </li>
+                    <li class="nav-item" id="logoutNavItem" style="display: none;">
+                        <a class="nav-link" href="#" id="logoutLink">Logout</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mt-4">
+        <h1 class="mb-4">Owner Dashboard</h1>
+        
+        <!-- Owner Info -->
+        <div class="row mb-4">
+            <div class="col-md-12">
+                <div class="card">
+                    <div class="card-body">
+                        <h5 class="card-title">Welcome, <span id="ownerName">Owner</span>!</h5>
+                        <p class="card-text">Manage your equipment inventory and rentals.</p>
+                        <a href="add_equipment.html" class="btn btn-primary">Add New Equipment</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Equipment List -->
+        <div class="row mb-4">
+            <div class="col-md-12">
+                <div class="card">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0">My Equipment</h5>
+                        <div>
+                            <input type="text" id="searchInput" class="form-control d-inline-block w-auto" placeholder="Search equipment...">
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-striped">
+                                <thead>
+                                    <tr>
+                                        <th>Image</th>
+                                        <th>Equipment</th>
+                                        <th>Category</th>
+                                        <th>Daily Rate</th>
+                                        <th>Status</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="equipmentTableBody">
+                                    <!-- Equipment will be loaded here by JavaScript -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Rental Requests -->
+        <div class="row mb-4">
+            <div class="col-md-12">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0">Rental Requests</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-striped">
+                                <thead>
+                                    <tr>
+                                        <th>Customer</th>
+                                        <th>Equipment</th>
+                                        <th>Start Date</th>
+                                        <th>End Date</th>
+                                        <th>Days</th>
+                                        <th>Total Amount</th>
+                                        <th>Status</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="rentalRequestsTableBody">
+                                    <!-- Rental requests will be loaded here by JavaScript -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-dark text-white py-4 mt-5">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-4">
+                    <h5>ClimbGear</h5>
+                    <p>Your trusted partner for mountain equipment rentals.</p>
+                </div>
+                <div class="col-md-4">
+                    <h5>Quick Links</h5>
+                    <ul class="list-unstyled">
+                        <li><a href="equipment.html" class="text-white">Browse Equipment</a></li>
+                        <li><a href="about.html" class="text-white">About Us</a></li>
+                        <li><a href="contact.html" class="text-white">Contact</a></li>
+                    </ul>
+                </div>
+                <div class="col-md-4">
+                    <h5>Contact Info</h5>
+                    <p><i class="fas fa-envelope"></i> info@climbgear.com</p>
+                    <p><i class="fas fa-phone"></i> +1 (555) 123-4567</p>
+                </div>
+            </div>
+            <hr>
+            <div class="text-center">
+                <p>&copy; 2025 ClimbGear. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="js/main.js"></script>
+    <script>
+        // Update navigation based on login status
+        function updateNavigation() {
+            const isLoggedIn = localStorage.getItem('isLoggedIn') === 'true';
+            const userRole = localStorage.getItem('userRole');
+
+            if (isLoggedIn) {
+                // Show logged-in items
+                document.getElementById('dashboardNavItem').style.display = 'block';
+                document.getElementById('logoutNavItem').style.display = 'block';
+
+                // Set dashboard link based on user role
+                const dashboardLink = document.getElementById('dashboardLink');
+                switch(userRole) {
+                    case 'Owner':
+                        dashboardLink.href = 'owner_dashboard.html';
+                        break;
+                    case 'Pelanggan':
+                    default:
+                        dashboardLink.href = 'customer_dashboard.html';
+                        break;
+                }
+
+                // Add logout functionality
+                document.getElementById('logoutLink').addEventListener('click', function(e) {
+                    e.preventDefault();
+                    clearUserSession();
+                    window.location.href = 'index.html';
+                });
+            } else {
+                // For dashboard pages, redirect to login if not logged in
+                window.location.href = 'login.html';
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            // Check if user is logged in
+            if (!isLoggedIn()) {
+                window.location.href = 'login.html';
+                return;
+            }
+
+            // Check if user has owner role
+            if (!isOwnerOrAdmin()) {
+                window.location.href = 'customer_dashboard.html';
+                return;
+            }
+
+            // Update navigation
+            updateNavigation();
+
+            // Display owner name
+            const username = localStorage.getItem('username');
+            if (username) {
+                document.getElementById('ownerName').textContent = username;
+            }
+
+            // Load owner's equipment
+            loadOwnerEquipment();
+
+            // Load rental requests
+            loadRentalRequests();
+
+            // Add event listener for search
+            document.getElementById('searchInput').addEventListener('input', function() {
+                const searchTerm = this.value.toLowerCase();
+                filterOwnerEquipment(searchTerm);
+            });
+
+            // Logout button event
+            document.getElementById('logoutLink').addEventListener('click', function(e) {
+                e.preventDefault();
+                clearUserSession();
+                window.location.href = 'index.html';
+            });
+        });
+        
+        function loadOwnerEquipment() {
+            // For a real implementation, this would filter equipment by owner ID
+            // For this demo, we'll show all equipment
+            updateEquipmentData();
+            const equipment = window.equipmentData;
+            
+            const tableBody = document.getElementById('equipmentTableBody');
+            if (!tableBody) return;
+            
+            tableBody.innerHTML = '';
+            
+            if (equipment.length === 0) {
+                tableBody.innerHTML = '<tr><td colspan="6" class="text-center">No equipment found</td></tr>';
+                return;
+            }
+            
+            equipment.forEach(item => {
+                const row = document.createElement('tr');
+                
+                // Format status with appropriate class
+                let statusClass = '';
+                switch(item.status) {
+                    case 'available':
+                        statusClass = 'text-success';
+                        break;
+                    case 'rented':
+                        statusClass = 'text-danger';
+                        break;
+                    case 'maintenance':
+                        statusClass = 'text-warning';
+                        break;
+                    default:
+                        statusClass = 'text-secondary';
+                }
+                
+                row.innerHTML = `
+                    <td><img src="${item.image || 'images/default-equipment.jpg'}" alt="${item.name}" class="rounded" style="width: 50px; height: 50px; object-fit: cover;"></td>
+                    <td>${item.name}</td>
+                    <td>${formatCategoryName(item.category)}</td>
+                    <td>Rp ${formatCurrency(item.daily_rate)}</td>
+                    <td><span class="badge ${statusClass}">${capitalizeFirst(item.status)}</span></td>
+                    <td>
+                        <button class="btn btn-sm btn-outline-primary me-1" onclick="editEquipment(${item.id})">Edit</button>
+                        <button class="btn btn-sm btn-outline-danger" onclick="deleteEquipment(${item.id})">Delete</button>
+                    </td>
+                `;
+                
+                tableBody.appendChild(row);
+            });
+        }
+        
+        function filterOwnerEquipment(searchTerm) {
+            updateEquipmentData();
+            const equipment = window.equipmentData;
+            
+            const tableBody = document.getElementById('equipmentTableBody');
+            if (!tableBody) return;
+            
+            // Filter equipment based on search term
+            const filteredEquipment = equipment.filter(item => {
+                return item.name.toLowerCase().includes(searchTerm) || 
+                       formatCategoryName(item.category).toLowerCase().includes(searchTerm);
+            });
+            
+            tableBody.innerHTML = '';
+            
+            if (filteredEquipment.length === 0) {
+                tableBody.innerHTML = '<tr><td colspan="6" class="text-center">No equipment found</td></tr>';
+                return;
+            }
+            
+            filteredEquipment.forEach(item => {
+                const row = document.createElement('tr');
+                
+                // Format status with appropriate class
+                let statusClass = '';
+                switch(item.status) {
+                    case 'available':
+                        statusClass = 'text-success';
+                        break;
+                    case 'rented':
+                        statusClass = 'text-danger';
+                        break;
+                    case 'maintenance':
+                        statusClass = 'text-warning';
+                        break;
+                    default:
+                        statusClass = 'text-secondary';
+                }
+                
+                row.innerHTML = `
+                    <td><img src="${item.image || 'images/default-equipment.jpg'}" alt="${item.name}" class="rounded" style="width: 50px; height: 50px; object-fit: cover;"></td>
+                    <td>${item.name}</td>
+                    <td>${formatCategoryName(item.category)}</td>
+                    <td>Rp ${formatCurrency(item.daily_rate)}</td>
+                    <td><span class="badge ${statusClass}">${capitalizeFirst(item.status)}</span></td>
+                    <td>
+                        <button class="btn btn-sm btn-outline-primary me-1" onclick="editEquipment(${item.id})">Edit</button>
+                        <button class="btn btn-sm btn-outline-danger" onclick="deleteEquipment(${item.id})">Delete</button>
+                    </td>
+                `;
+                
+                tableBody.appendChild(row);
+            });
+        }
+        
+        function deleteEquipment(equipmentId) {
+            if (confirm('Are you sure you want to delete this equipment?')) {
+                // In a real app, this would make an API call to delete
+                // For this demo, we'll remove from localStorage
+                let equipmentList = JSON.parse(localStorage.getItem('equipmentData') || JSON.stringify(equipmentData));
+                
+                // Filter out the equipment with the given ID
+                equipmentList = equipmentList.filter(item => item.id !== equipmentId);
+                
+                // Save back to localStorage
+                localStorage.setItem('equipmentData', JSON.stringify(equipmentList));
+                
+                // Reload the equipment list
+                loadOwnerEquipment();
+                
+                alert('Equipment deleted successfully!');
+            }
+        }
+        
+        function loadRentalRequests() {
+            // Get all reservations from localStorage
+            const allReservations = JSON.parse(localStorage.getItem('reservations') || '[]');
+            
+            // For this demo, we'll show all reservations - in a real app, this would filter by owner's equipment
+            const rentalRequests = allReservations;
+            
+            const tableBody = document.getElementById('rentalRequestsTableBody');
+            if (!tableBody) return;
+            
+            tableBody.innerHTML = '';
+            
+            if (rentalRequests.length === 0) {
+                tableBody.innerHTML = '<tr><td colspan="8" class="text-center">No rental requests found</td></tr>';
+                return;
+            }
+            
+            rentalRequests.forEach(request => {
+                const row = document.createElement('tr');
+                
+                let statusClass = '';
+                switch(request.status) {
+                    case 'pending':
+                        statusClass = 'text-warning';
+                        break;
+                    case 'confirmed':
+                        statusClass = 'text-success';
+                        break;
+                    case 'active':
+                        statusClass = 'text-info';
+                        break;
+                    case 'completed':
+                        statusClass = 'text-secondary';
+                        break;
+                    case 'cancelled':
+                        statusClass = 'text-danger';
+                        break;
+                    default:
+                        statusClass = 'text-secondary';
+                }
+                
+                row.innerHTML = `
+                    <td>${request.customer_name}</td>
+                    <td>${request.equipment_name}</td>
+                    <td>${formatDateDisplay(request.start_date)}</td>
+                    <td>${formatDateDisplay(request.end_date)}</td>
+                    <td>${request.total_days} days</td>
+                    <td>Rp ${formatCurrency(request.total_amount)}</td>
+                    <td><span class="badge ${statusClass}">${capitalizeFirst(request.status)}</span></td>
+                    <td>
+                        <button class="btn btn-sm btn-outline-success me-1" onclick="confirmRental('${request.reservation_id}')">Confirm</button>
+                        <button class="btn btn-sm btn-outline-danger" onclick="rejectRental('${request.reservation_id}')">Reject</button>
+                    </td>
+                `;
+                
+                tableBody.appendChild(row);
+            });
+        }
+        
+        function confirmRental(reservationId) {
+            if (confirm('Are you sure you want to confirm this rental?')) {
+                // Update reservation status in localStorage
+                let reservations = JSON.parse(localStorage.getItem('reservations') || '[]');
+
+                const reservationIndex = reservations.findIndex(r => r.reservation_id === reservationId);
+
+                if (reservationIndex !== -1) {
+                    // Update status to confirmed
+                    reservations[reservationIndex].status = 'confirmed';
+
+                    // Save back to localStorage
+                    localStorage.setItem('reservations', JSON.stringify(reservations));
+
+                    // Reload rental requests
+                    loadRentalRequests();
+
+                    alert('Rental confirmed successfully!');
+                } else {
+                    alert('Reservation not found!');
+                }
+            }
+        }
+
+        function rejectRental(reservationId) {
+            if (confirm('Are you sure you want to reject this rental?')) {
+                // Update reservation status in localStorage
+                let reservations = JSON.parse(localStorage.getItem('reservations') || '[]');
+
+                const reservationIndex = reservations.findIndex(r => r.reservation_id === reservationId);
+
+                if (reservationIndex !== -1) {
+                    // Update status to cancelled
+                    reservations[reservationIndex].status = 'cancelled';
+
+                    // Save back to localStorage
+                    localStorage.setItem('reservations', JSON.stringify(reservations));
+
+                    // Reload rental requests
+                    loadRentalRequests();
+
+                    alert('Rental rejected successfully!');
+                } else {
+                    alert('Reservation not found!');
+                }
+            }
+        }
+        
+        function editEquipment(equipmentId) {
+            // Redirect to edit equipment page with equipment ID
+            window.location.href = `edit_equipment.html?equipment_id=${equipmentId}`;
+        }
+
+        function formatDateDisplay(dateString) {
+            const options = { year: 'numeric', month: 'short', day: 'numeric' };
+            return new Date(dateString).toLocaleDateString('en-US', options);
+        }
+    </script>
+</body>
+</html>
